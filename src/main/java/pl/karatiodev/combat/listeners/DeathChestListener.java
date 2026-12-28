@@ -30,7 +30,7 @@ public class DeathChestListener implements Listener {
         if(!plugin.getPluginConfig().getAntylogout().getDeathChest().isEnabled()) return;
 
         Collection<ItemStack> drops = event.getDrops();
-        if(drops.isEmpty()) return;
+        if(drops.isEmpty() || drops.size() > 54) return;
 
         ItemStack[] contents = drops.toArray(new ItemStack[0]);
         if(plugin.getDeathChestService().createChestData(player, player.getLocation(), contents)) drops.clear();
