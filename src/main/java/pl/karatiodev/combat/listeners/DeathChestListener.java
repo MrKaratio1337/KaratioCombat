@@ -55,7 +55,8 @@ public class DeathChestListener implements Listener {
 
         if(!isOwner){
             if(!expired){
-                long remainingMins = (plugin.getDeathChestService().getRemainingSeconds(block) / 60) + 1;
+                long seconds = plugin.getDeathChestService().getRemainingSeconds(block);
+                long remainingMins = Math.max(1L, (seconds + 59L) / 60L);
                 player.sendMessage(ChatUtility.parse(plugin.getPluginConfig().getMessages().getDeathChestNotOwner().replace("%time%", remainingMins + "m")));
                 return;
             } else {
