@@ -57,9 +57,20 @@ public class CombatListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPortal(PlayerPortalEvent event){
+        blockPortal(event);
+    }
+
     @EventHandler
     public void onTeleport(PlayerTeleportEvent event){
         PlayerTeleportEvent.TeleportCause cause = event.getCause();
+
+        if(cause == PlayerTeleportEvent.TeleportCause.END_GATEWAY){
+            if(!event.isCancelled()) blockPortal(event);
+            return;
+        }
+
         if(cause != PlayerTeleportEvent.TeleportCause.ENDER_PEARL && cause != PlayerTeleportEvent.TeleportCause.CHORUS_FRUIT) return;
 
         Player player = event.getPlayer();
@@ -166,5 +177,16 @@ public class CombatListener implements Listener {
         }
 
         return null;
+    }
+
+    private void blockPortal(PlayerTeleportEvent event){
+        Player player = event.getPlayer();
+
+        if(!plugin.getPluginConfig().getAntylogout().getSettings().isBlockPortals()) return;
+        if(!plugin.getCombatService().isInCombat(player)) return;
+        if(player.hasPermission("karatiocombat.bypass")) return;
+
+        event.setCancelled(true);
+        player.sendMessage(ChatUtility.parse(plugin.getPluginConfig().getMessages().getCannotUsePortal()));
     }
 }

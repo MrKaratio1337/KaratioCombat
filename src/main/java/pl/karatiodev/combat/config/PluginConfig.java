@@ -50,6 +50,9 @@ public class PluginConfig extends OkaeriConfig {
         private boolean bossbarTimer = false;
 
         private boolean enderchest = false;
+
+        @CustomKey("block-portals")
+        private boolean blockPortals = false;
     }
 
     @Getter
@@ -99,6 +102,9 @@ public class PluginConfig extends OkaeriConfig {
 
         @CustomKey("death-chest-expired")
         private String deathChestExpired = "<yellow>The chest's protection period has expired. Anyone can loot it now!";
+
+        @CustomKey("cannot-use-portal")
+        private String cannotUsePortal = "<red>You cannot use portals during combat!";
     }
 
     @Getter
