@@ -45,7 +45,6 @@ public class CombatService {
                     if(CombatService.this.fights.containsKey(uuid) && player.isOnline()){
                         if(this.time <= 0){
                             CombatService.this.endCombat(player);
-                            this.cancel();
                         } else{
                             CombatService.this.plugin.getMessageService().timerCombatMessage(player, this.time);
                             ++this.quarterSeconds;
