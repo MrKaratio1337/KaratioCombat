@@ -32,6 +32,8 @@ public class CombatPlugin extends JavaPlugin {
     private RegionService regionService;
     private DeathChestService deathChestService;
 
+    private boolean regionSupport;
+
     @Override
     public void onEnable() {
         this.pluginConfig = ConfigFactory.load(this);
@@ -43,6 +45,11 @@ public class CombatPlugin extends JavaPlugin {
         this.deathChestService = new DeathChestService(this);
 
         updateChecker.checkForUpdates();
+
+        PluginManager pluginManager = getServer().getPluginManager();
+
+        this.regionSupport = pluginManager.isPluginEnabled("WorldGuard") && pluginManager.isPluginEnabled("WorldEdit");
+        if(!this.regionSupport) getLogger().warning("WorldGuard or WorldEdit not found. Region support disabled.");
 
         this.registerListeners();
 
@@ -73,7 +80,7 @@ public class CombatPlugin extends JavaPlugin {
         pluginManager.registerEvents(new UpdateListener(this), this);
         pluginManager.registerEvents(new DeathChestListener(this), this);
 
-        if(pluginManager.getPlugin("WorldGuard") != null){
+        if(this.regionSupport){
             pluginManager.registerEvents(new RegionListener(this), this);
         }
     }
