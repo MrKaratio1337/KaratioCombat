@@ -51,6 +51,8 @@ public class DeathChestService {
     public boolean createChestData(Player player, Location location, ItemStack[] contents){
         Block block = location.getBlock();
         String serializedItems = ItemSerializeUtility.itemStackArrayToBase64(contents);
+
+        if(!block.getType().isAir()) return false;
         block.setType(Material.CHEST);
 
         if(block.getState() instanceof Chest chest){
