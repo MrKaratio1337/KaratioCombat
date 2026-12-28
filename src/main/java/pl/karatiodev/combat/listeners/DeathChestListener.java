@@ -11,6 +11,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import pl.karatiodev.combat.CombatPlugin;
 import pl.karatiodev.combat.utilities.ChatUtility;
@@ -72,15 +73,26 @@ public class DeathChestListener implements Listener {
 
     @EventHandler
     public void onClose(InventoryCloseEvent event){
-        if(event.getPlayer() instanceof Player){
-            plugin.getDeathChestService().saveChestFromGui(event.getInventory());
-        }
+        Inventory inventory = event.getInventory();
+
+        if(!plugin.getDeathChestService().getOpenDeathChests().containsKey(inventory)) return;
+        if(!plugin.isEnabled()) return;
+
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if(!inventory.getViewers().isEmpty()) return;
+
+            plugin.getDeathChestService().saveChestFromGui(inventory);
+        });
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event){
         Block block = event.getBlock();
         if(!plugin.getDeathChestService().isDeathChest(block)) return;
+        if(plugin.getDeathChestService().isChestOpen(block)){
+            event.setCancelled(true);
+            return;
+        }
 
         Player player = event.getPlayer();
         UUID ownerUuid = plugin.getDeathChestService().getOwnerUuid(block);

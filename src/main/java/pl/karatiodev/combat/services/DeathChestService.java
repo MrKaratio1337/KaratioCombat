@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.Inventory;
@@ -19,6 +20,7 @@ import pl.karatiodev.combat.CombatPlugin;
 import pl.karatiodev.combat.utilities.ChatUtility;
 import pl.karatiodev.combat.utilities.ItemSerializeUtility;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +35,7 @@ public class DeathChestService {
 
     @Getter
     private final Map<Inventory, Location> openDeathChests = new ConcurrentHashMap<>();
+    private final Map<Location, Inventory> activeInventories = new ConcurrentHashMap<>();
 
     @Getter
     private final Map<Location, TextDisplayData> activeDisplays = new ConcurrentHashMap<>();
@@ -90,6 +93,14 @@ public class DeathChestService {
 
         if(!pdc.has(itemsKey, PersistentDataType.STRING)) return;
 
+        Location location = block.getLocation();
+        Inventory existingInventory = activeInventories.get(location);
+
+        if(existingInventory != null){
+            player.openInventory(existingInventory);
+            return;
+        }
+
         String ownerName = pdc.get(ownerNameKey, PersistentDataType.STRING);
         Inventory gui = Bukkit.createInventory(null, 54, ChatUtility.parse("<dark_red>Chest: <yellow>" + ownerName));
 
@@ -97,17 +108,22 @@ public class DeathChestService {
         ItemStack[] items = ItemSerializeUtility.itemStackArrayFromBase64(serializedItems);
         gui.setContents(items);
 
-        openDeathChests.put(gui, block.getLocation());
+        openDeathChests.put(gui, location);
+        activeInventories.put(location, gui);
 
         player.openInventory(gui);
     }
 
     public void saveChestFromGui(Inventory inventory) {
-        Location loc = openDeathChests.remove(inventory);
+        Location loc = openDeathChests.get(inventory);
         if (loc == null) return;
 
         Block block = loc.getBlock();
-        if (block.getType() != Material.CHEST) return;
+        if(!isDeathChest(block)){
+            openDeathChests.remove(inventory);
+            activeInventories.remove(loc, inventory);
+            return;
+        }
 
         if (block.getState() instanceof Chest chest) {
             PersistentDataContainer pdc = chest.getPersistentDataContainer();
@@ -127,8 +143,13 @@ public class DeathChestService {
             } else {
                 String serializedItems = ItemSerializeUtility.itemStackArrayToBase64(contents);
                 pdc.set(itemsKey, PersistentDataType.STRING, serializedItems);
-                chest.update();
+                if(!chest.update()){
+                    plugin.getLogger().warning("Failed to save DeathChest at " + loc);
+                    return;
+                }
             }
+            openDeathChests.remove(inventory);
+            activeInventories.remove(loc, inventory);
         }
     }
 
@@ -205,6 +226,10 @@ public class DeathChestService {
         }, 0L, 20L);
     }
 
+    public boolean isChestOpen(Block block){
+        return activeInventories.containsKey(block.getLocation());
+    }
+
     public void stop(){
         if(cleanupTask != null) cleanupTask.cancel();
         activeDisplays.values().forEach(data -> {
@@ -213,7 +238,17 @@ public class DeathChestService {
             }
         });
         activeDisplays.clear();
+
+        for(Inventory inventory : new ArrayList<>(openDeathChests.keySet())){
+            for(HumanEntity viewer : new ArrayList<>(inventory.getViewers())){
+                viewer.closeInventory();
+            }
+
+            saveChestFromGui(inventory);
+        }
+
         openDeathChests.clear();
+        activeInventories.clear();
     }
 
     public static class TextDisplayData {
