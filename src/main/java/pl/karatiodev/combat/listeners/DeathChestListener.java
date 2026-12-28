@@ -33,7 +33,7 @@ public class DeathChestListener implements Listener {
         if(drops.isEmpty()) return;
 
         ItemStack[] contents = drops.toArray(new ItemStack[0]);
-        drops.clear();
+        if(plugin.getDeathChestService().createChestData(player, player.getLocation(), contents)) drops.clear();
 
         plugin.getDeathChestService().createChestData(player, player.getLocation(), contents);
     }

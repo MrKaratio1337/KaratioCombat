@@ -48,14 +48,14 @@ public class DeathChestService {
         startCleanupTask();
     }
 
-    public void createChestData(Player player, Location location, ItemStack[] contents){
+    public boolean createChestData(Player player, Location location, ItemStack[] contents){
         Block block = location.getBlock();
+        String serializedItems = ItemSerializeUtility.itemStackArrayToBase64(contents);
         block.setType(Material.CHEST);
 
         if(block.getState() instanceof Chest chest){
             PersistentDataContainer pdc = chest.getPersistentDataContainer();
 
-            String serializedItems = ItemSerializeUtility.itemStackArrayToBase64(contents);
             pdc.set(itemsKey, PersistentDataType.STRING, serializedItems);
             pdc.set(ownerUuidKey, PersistentDataType.STRING, player.getUniqueId().toString());
             pdc.set(ownerNameKey, PersistentDataType.STRING, player.getName());
@@ -64,7 +64,7 @@ public class DeathChestService {
             long expireTimeMillis = System.currentTimeMillis() + (expireMinutes * 60L * 1000L);
             pdc.set(expireKey, PersistentDataType.LONG, expireTimeMillis);
 
-            chest.update();
+            if(!chest.update()) return false;
 
             Location displayLoc = block.getLocation().clone().add(0.5, 1.2, 0.5);
             TextDisplay textDisplay = player.getWorld().spawn(displayLoc, TextDisplay.class, display -> {
@@ -76,7 +76,10 @@ public class DeathChestService {
             activeDisplays.put(block.getLocation(), new TextDisplayData(textDisplay, expireTimeMillis));
 
             player.sendMessage(ChatUtility.parse(plugin.getPluginConfig().getMessages().getDeathChestSpawned().replace("%time%", String.valueOf(expireMinutes))));
+            return true;
         }
+
+        return true;
     }
 
     public void openDeathChestGui(Player player, Block block){
