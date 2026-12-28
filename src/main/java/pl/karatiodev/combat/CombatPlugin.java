@@ -11,9 +11,11 @@ import pl.karatiodev.combat.commands.KaratioCombatCommand;
 import pl.karatiodev.combat.config.ConfigFactory;
 import pl.karatiodev.combat.config.PluginConfig;
 import pl.karatiodev.combat.listeners.CombatListener;
+import pl.karatiodev.combat.listeners.DeathChestListener;
 import pl.karatiodev.combat.listeners.RegionListener;
 import pl.karatiodev.combat.listeners.UpdateListener;
 import pl.karatiodev.combat.services.CombatService;
+import pl.karatiodev.combat.services.DeathChestService;
 import pl.karatiodev.combat.services.MessageService;
 import pl.karatiodev.combat.services.RegionService;
 import pl.karatiodev.combat.utilities.ChatUtility;
@@ -28,6 +30,7 @@ public class CombatPlugin extends JavaPlugin {
     private CombatService combatService;
     private UpdateChecker updateChecker;
     private RegionService regionService;
+    private DeathChestService deathChestService;
 
     @Override
     public void onEnable() {
@@ -37,6 +40,7 @@ public class CombatPlugin extends JavaPlugin {
         this.combatService = new CombatService(this);
         this.updateChecker = new UpdateChecker(this);
         this.regionService = new RegionService(this);
+        this.deathChestService = new DeathChestService(this);
 
         updateChecker.checkForUpdates();
 
@@ -59,6 +63,7 @@ public class CombatPlugin extends JavaPlugin {
     public void onDisable() {
         if(this.combatService != null) this.combatService.clearAllCombats();
         if(this.liteCommands != null) this.liteCommands.unregister();
+        if(this.deathChestService != null) this.deathChestService.stop();
     }
 
     private void registerListeners(){
@@ -66,6 +71,7 @@ public class CombatPlugin extends JavaPlugin {
 
         pluginManager.registerEvents(new CombatListener(this), this);
         pluginManager.registerEvents(new UpdateListener(this), this);
+        pluginManager.registerEvents(new DeathChestListener(this), this);
 
         if(pluginManager.getPlugin("WorldGuard") != null){
             pluginManager.registerEvents(new RegionListener(this), this);

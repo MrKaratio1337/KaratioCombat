@@ -36,6 +36,7 @@ public class PluginConfig extends OkaeriConfig {
         private Settings settings = new Settings();
         private Commands commands = new Commands();
         private Regions regions = new Regions();
+        private DeathChest deathChest = new DeathChest();
     }
 
     @Getter
@@ -86,5 +87,30 @@ public class PluginConfig extends OkaeriConfig {
 
         @CustomKey("cannot-open-enderchest")
         private String cannotOpenEnderchest = "<red>You cannot open an Ender Chest during combat!";
+
+        @CustomKey("death-chest-spawned")
+        private String deathChestSpawned = "<green>Your items were left behind in a chest at the place of your death! You have <yellow>%time% minutes</yellow> to take them.";
+
+        @CustomKey("death-chest-looted")
+        private String deathChestLooted = "<green>You have retrieved your items from the death chest!";
+
+        @CustomKey("death-chest-not-owner")
+        private String deathChestNotOwner = "<red>This chest does not belong to you! The other players can open it in <yellow>%time%</yellow>.";
+
+        @CustomKey("death-chest-expired")
+        private String deathChestExpired = "<yellow>The chest's protection period has expired. Anyone can loot it now!";
+    }
+
+    @Getter
+    @Setter
+    public static class DeathChest extends OkaeriConfig {
+        @CustomKey("enabled")
+        private boolean enabled = true;
+
+        @CustomKey("expire-time-minutes")
+        private int expireTimeMinutes = 5;
+
+        @CustomKey("everyone-can-loot-after-expire")
+        private boolean everyCanLootAfterExpire = true;
     }
 }
